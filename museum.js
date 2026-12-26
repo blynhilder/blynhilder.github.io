@@ -37,7 +37,7 @@ const TOPICS = {
     intro: "网络把局部规则放大成整体行为。从数据包寻找路径，到人群形成社区，连接方式往往比单个节点的属性更能决定系统表现。",
     note: "互联网的韧性并非来自一个中心，而来自许多独立网络愿意遵守共同协议。",
     branches: {
-      concepts: { label: "概念", kicker: "Nodes & Protocols", title: "连接不是背景，它本身就是结构。", deck: "图用节点和边描述关系；协议规定彼此如何理解；分层让复杂系统可以独立演化。网络科学与互联网工程在这里共享一套语言。", quote: "协议的价值，不在于让所有人一样，而在于让不同系统仍能合作。", facts: [["ph-share-network","节点与边","方向、权重和容量会改变路径含义；同一批节点可以组成完全不同的系统。"],["ph-stack","分层","分层隐藏局部复杂性，让应用不必知道每条物理链路的细节。"],["ph-route","路由","路由器依据可达信息逐跳转发，不需要保存整个通信的全局状态。"],["ph-shield-check","可靠性","冗余、重传与拥塞控制共同决定网络在故障与高负载下的行为。"]], sources: [["Internet Society · How the Internet works","https://www.internetsociety.org/internet/"],["IETF Datatracker","https://datatracker.ietf.org/"]] },
+      concepts: { label: "概念", kicker: "Nodes & Protocols", title: "连接不是背景，它本身就是结构。", deck: "图用节点和边描述关系；协议规定彼此如何理解；分层让复杂系统可以独立演化。网络科学与互联网工程在这里共享一套语言。", quote: "协议的价值，不在于让所有人一样，而在于让不同系统仍能合作。", facts: [["ph-share-network","节点与边","方向、权重和容量会改变路径含义；同一批节点可以组成完全不同的系统。"],["ph-stack","分层","分层隐藏局部复杂性，让应用不必知道每条物理链路的细节。"],["ph-path","路由","路由器依据可达信息逐跳转发，不需要保存整个通信的全局状态。"],["ph-shield-check","可靠性","冗余、重传与拥塞控制共同决定网络在故障与高负载下的行为。"]], sources: [["Internet Society · How the Internet works","https://www.internetsociety.org/internet/"],["IETF Datatracker","https://datatracker.ietf.org/"]] },
       experiments: { label: "实验", kicker: "Trace & Observe", title: "跟随一个数据包，看见隐藏的基础设施。", deck: "网络实验可以从浏览器开发工具、ping 与 traceroute 开始。关键不是记住命令，而是理解每个观测值位于哪一层、受哪些缓存和策略影响。", quote: "一次请求的路径，既是技术路线，也是现实世界的地理与组织关系。", facts: [["ph-timer","延迟分解","传播、传输、排队与处理延迟共同构成往返时间。"],["ph-path","路径追踪","traceroute 通过逐步改变生存时间，观察数据包沿途经过的路由节点。"],["ph-browsers","请求瀑布","DNS、连接、TLS、服务器等待与下载阶段可以在浏览器里被分别观察。"],["ph-chart-scatter","网络测量","单次结果容易误导；跨时间、地点与协议的重复测量更接近真实情况。"]], sources: [["RIPE Atlas","https://atlas.ripe.net/"],["MDN · Network requests","https://developer.mozilla.org/en-US/docs/Web/Performance"]] },
       history: { label: "人物与历史", kicker: "From Packets to the Web", title: "互联网不是一次发明，而是一场长期协作。", deck: "分组交换、ARPANET、TCP/IP、DNS 与万维网来自不同阶段和团队。开放架构让不同网络保持自主，同时通过共同协议互联。", quote: "互联网最早分享的不只是信息，也分享关于互联网自身如何工作的文档。", facts: [["ph-package","分组交换","信息被拆成数据包独立转发，使链路能够被许多通信共享。"],["ph-globe-hemisphere-west","开放网络架构","独立网络不必内部改造，只需通过网关与共同协议实现互联。"],["ph-calendar-check","1983 的切换","ARPANET 在 1983 年切换到 TCP/IP，成为互联网史上的关键协议节点。"],["ph-file-text","RFC 文化","1969 年开始的 RFC 系列用开放、快速的文档推动协议讨论与实现。"]], sources: [["Internet Society · A Brief History of the Internet","https://www.internetsociety.org/resources/doc/2017/brief-history-internet/"],["RFC Editor","https://www.rfc-editor.org/"]] },
       resources: { label: "资料", kicker: "Open Standards", title: "从浏览器的一次请求，读到协议的原始文本。", deck: "网络资料最好按“现象—工具—协议”组织：先观察可见问题，再用工具定位层次，最后回到标准文档理解设计约束。", quote: "最有生命力的网络知识，往往以可公开实现的标准存在。", facts: [["ph-file-code","RFC","RFC 包含标准、最佳实践和背景资料；阅读前先确认文档类别与更新关系。"],["ph-bookmarks","MDN","MDN 适合连接 Web API、HTTP 行为与浏览器实现。"],["ph-terminal","命令行工具","curl、dig、ping 与 traceroute 分别观察应用、名称解析与路径层面。"],["ph-activity","公共测量平台","RIPE Atlas 等平台让个人实验扩展到全球视角。"]], sources: [["RFC Editor","https://www.rfc-editor.org/"],["MDN · HTTP","https://developer.mozilla.org/en-US/docs/Web/HTTP"],["RIPE Atlas","https://atlas.ripe.net/"]] }
@@ -51,7 +51,7 @@ const TOPICS = {
       concepts: { label: "概念", kicker: "Sign, Sound & Meaning", title: "文字不是语言本身，而是语言的技术。", deck: "书写系统可以主要记录语音单位、音节或语素，也常混合多种机制。字形、字符与编码属于不同层次，混淆它们会造成排版与数据问题。", quote: "同一个字符可以拥有许多字形；相似的字形也可能代表不同字符。", facts: [["ph-chat-text","语言与文字","语言先于书写而存在；文字是记录语言的一组视觉约定。"],["ph-text-t","字符与字形","字符是抽象信息单位，字形是它在某种字体、尺寸和语境中的具体呈现。"],["ph-brackets-curly","编码","字符编码把抽象字符映射到可存储、交换和处理的数值。"],["ph-paragraph","排版","字距、行距、行长与层级共同影响阅读节奏，而不是单纯的装饰。"]], sources: [["Unicode · Writing Systems and Punctuation","https://www.unicode.org/versions/latest/ch06.pdf"],["Unicode · Technical Introduction","https://www.unicode.org/standard/principles.html"]] },
       experiments: { label: "实验", kicker: "See the System", title: "换一个字体、方向或宽度，观察阅读如何改变。", deck: "文字实验可以很小：比较等宽与比例字体、改变行长、混排不同脚本、检查双向文本。每次只改变一个变量，感受形式怎样影响理解。", quote: "排版实验的目标不是制造奇观，而是让信息关系更清楚。", facts: [["ph-columns","行长测试","过长的行增加回视成本；过短的行则频繁打断阅读节奏。"],["ph-arrows-horizontal","双向文本","阿拉伯文、希伯来文与拉丁字母混排时，需要算法决定视觉顺序。"],["ph-textbox","字形替换","连字、上下文替换和可变字体轴让同一字符序列拥有不同视觉表现。"],["ph-eye","可读性检查","对比度、字号、字重与屏幕环境共同决定文字是否容易辨认。"]], sources: [["W3C · Internationalization","https://www.w3.org/International/"],["Unicode Bidirectional Algorithm","https://unicode.org/reports/tr9/"]] },
       history: { label: "人物与历史", kicker: "Marks Across Media", title: "每一种媒介，都重新塑造文字。", deck: "泥板、竹简、纸张、活字、电报、打字机与计算机并非中性的容器。它们改变字符形态、传播速度，也改变谁能书写和阅读。", quote: "文字史既是符号史，也是材料、工具与制度的历史。", facts: [["ph-scroll","早期记录","刻写与压印需要适应材料阻力，符号形态因此与书写工具共同演化。"],["ph-newspaper","印刷复制","活字与印刷把文本复制变成可规模化流程，也推动拼写与版式趋于稳定。"],["ph-keyboard","机械输入","打字机和电报码把字符集合压缩到机器可处理的范围。"],["ph-globe","统一编码","Unicode 从 1990 年代起推动跨平台文本交换，并持续纳入现代与历史文字。"]], sources: [["Unicode · Supported Scripts","https://www.unicode.org/standard/supported.html"],["The Unicode Standard","https://www.unicode.org/standard/standard.html"]] },
-      resources: { label: "资料", kicker: "Type & Encoding", title: "把一段文字，从源码追到屏幕。", deck: "真正理解数字文字，需要同时观察编码、字体回退、排版引擎与浏览器。资料分支把规范、字符数据库和实际调试工具连在一起。", quote: "当屏幕出现方框时，问题可能在字符、字体、编码或渲染链的任何一层。", facts: [["ph-database","字符数据库","Unicode Character Database 提供字符类别、脚本、方向性等机器可读属性。"],["ph-file-search","代码点查询","代码点不是字形编号；查询时同时记录名称、脚本与规范版本。"],["ph-fonts","字体回退","缺字时系统会寻找其他字体，结果可能造成字面大小与风格不一致。"],["ph-bug","调试文本","检查实际字节、规范化形式、CSS 字体栈与渲染引擎，而不是只截图猜测。"]], sources: [["Unicode Character Database","https://www.unicode.org/ucd/"],["W3C · Fonts","https://www.w3.org/Fonts/"]] }
+      resources: { label: "资料", kicker: "Type & Encoding", title: "把一段文字，从源码追到屏幕。", deck: "真正理解数字文字，需要同时观察编码、字体回退、排版引擎与浏览器。资料分支把规范、字符数据库和实际调试工具连在一起。", quote: "当屏幕出现方框时，问题可能在字符、字体、编码或渲染链的任何一层。", facts: [["ph-database","字符数据库","Unicode Character Database 提供字符类别、脚本、方向性等机器可读属性。"],["ph-file-search","代码点查询","代码点不是字形编号；查询时同时记录名称、脚本与规范版本。"],["ph-text-aa","字体回退","缺字时系统会寻找其他字体，结果可能造成字面大小与风格不一致。"],["ph-bug","调试文本","检查实际字节、规范化形式、CSS 字体栈与渲染引擎，而不是只截图猜测。"]], sources: [["Unicode Character Database","https://www.unicode.org/ucd/"],["W3C · Fonts","https://www.w3.org/Fonts/"]] }
     }
   }
 };
@@ -89,6 +89,23 @@ const BRANCH_ICONS = {
 
 function currentBase() {
   return document.body.dataset.topic ? "" : "topics/";
+}
+
+function trapFocus(event, container) {
+  const focusable = [...container.querySelectorAll("a[href], button:not([disabled]), input:not([disabled])")].filter(element => !element.inert && getComputedStyle(element).display !== "none");
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (!container.contains(document.activeElement)) {
+    event.preventDefault();
+    first.focus();
+  } else if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 function setupLiquidIsland() {
@@ -130,7 +147,8 @@ function setupLiquidIsland() {
     ["#glass-atlas", "02", "材质图鉴", "玻璃的三层厚度", "ph-stack", "glass-atlas"],
     ["#motion-lab", "03", "弹簧实验", "调节阻尼与响应", "ph-wave-sine", "motion-lab"],
     ["#deep-dives", "04", "专题长读", "五份知识档案", "ph-book-open-text", "deep-dives"],
-    ["#notes", "05", "今日切片", "跨学科连接", "ph-intersect-three", "notes"]
+    ["#notes", "05", "今日切片", "跨学科连接", "ph-intersect-three", "notes"],
+    ["workshop.html", "06", "开源工坊", "四个项目与交互曲面", "ph-code", ""]
   ];
   const sideLinks = sideItems.map(([href, index, title, detail, icon, section]) => `<a class="side-nav-link" href="${href}"${section ? ` data-section="${section}"` : ""} data-side-close><span class="side-nav-index">${index}</span><span class="side-nav-icon"><i class="ph ${icon}"></i></span><span class="side-nav-copy"><strong>${title}</strong><small>${detail}</small></span><i class="ph ph-arrow-right side-nav-arrow"></i></a>`).join("");
 
@@ -139,7 +157,7 @@ function setupLiquidIsland() {
     <section class="liquid-sheet" id="${sheetId}" role="dialog" aria-modal="true" aria-labelledby="liquid-sheet-title" aria-hidden="true" inert>
       <div class="liquid-sheet-head" data-drag-surface><h2 id="liquid-sheet-title">控制中心</h2><span>Liquid Glass Navigation</span></div>
       <div class="liquid-sheet-grid">${actions}</div>
-      <p class="liquid-sheet-hint"><i class="ph ph-hand-swipe-down"></i> 从岛屿向下拉开 · 向上轻甩收起</p>
+      <p class="liquid-sheet-hint"><i class="ph ph-hand-arrow-down"></i> 从岛屿向下拉开 · 向上轻甩收起</p>
     </section>
     <button class="side-rail-trigger" id="${sideTriggerId}" type="button" aria-expanded="false" aria-controls="${sideSheetId}" aria-label="打开侧边章节轨道">
       <span class="side-rail-copy"><small>Chapter rail</small><strong>侧拉导航</strong></span><i class="ph ph-caret-left"></i>
@@ -187,7 +205,7 @@ function setupLiquidIsland() {
     });
     if (open) {
       sheetLastFocus = document.activeElement;
-      setTimeout(() => sheet.querySelector(".liquid-action")?.focus(), 320);
+      setTimeout(() => { if (!sheet.inert) sheet.querySelector(".liquid-action")?.focus(); }, 320);
     } else if (restoreFocus && sheetLastFocus instanceof HTMLElement && !sheetLastFocus.matches("[data-sheet-close]")) {
       sheetLastFocus.focus();
     }
@@ -214,7 +232,7 @@ function setupLiquidIsland() {
     });
     if (open) {
       sideLastFocus = document.activeElement;
-      setTimeout(() => sideSheet.querySelector(".side-sheet-close")?.focus(), 340);
+      setTimeout(() => { if (!sideSheet.inert) sideSheet.querySelector(".side-sheet-close")?.focus(); }, 340);
     } else if (restoreFocus && sideLastFocus instanceof HTMLElement && !sideLastFocus.matches("[data-side-close]")) {
       sideLastFocus.focus();
     }
@@ -368,23 +386,11 @@ function setupLiquidIsland() {
   sideBackdrop.addEventListener("click", () => setSideOpen(false));
   sheet.querySelectorAll("[data-sheet-close]").forEach(action => action.addEventListener("click", () => setSheetOpen(false)));
   sideSheet.querySelectorAll("[data-side-close]").forEach(action => action.addEventListener("click", () => setSideOpen(false)));
-  const trapFocus = (event, container) => {
-    const focusable = [...container.querySelectorAll("a[href], button:not([disabled])")].filter(element => !element.inert && getComputedStyle(element).display !== "none");
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (!container.contains(document.activeElement)) {
-      event.preventDefault();
-      first.focus();
-    } else if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
   addEventListener("keydown", event => {
+    if (!event.isComposing && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (document.body.classList.contains("island-open")) setSheetOpen(false);
+      if (document.body.classList.contains("side-open")) setSideOpen(false);
+    }
     if (event.key === "Tab" && document.body.classList.contains("island-open")) trapFocus(event, sheet);
     if (event.key === "Tab" && document.body.classList.contains("side-open")) trapFocus(event, sideSheet);
     if (event.key === "Escape" && document.body.classList.contains("island-open")) setSheetOpen(false);
@@ -479,9 +485,18 @@ function setupSearch() {
   const noteRoot = document.body.dataset.topic ? "../notes/" : "notes/";
   const entries = Object.entries(TOPICS).flatMap(([key, topic]) => [
     { label: topic.name, meta: topic.en, href: `${currentBase()}${TOPIC_PATHS[key]}` },
-    ...Object.entries(topic.branches).map(([branchKey, branch]) => ({ label: `${topic.name} · ${branch.label}`, meta: branch.title, href: `${currentBase()}${TOPIC_PATHS[key]}#${branchKey}` })),
+    ...Object.entries(topic.branches).map(([branchKey, branch]) => ({ label: `${topic.name} · ${branch.label}`, meta: branch.title, keywords: [branch.deck, ...branch.facts.flatMap(fact => fact.slice(1))].join(" "), href: `${currentBase()}${TOPIC_PATHS[key]}#${branchKey}` })),
     { label: `${topic.name} · 专题长读`, meta: NOTE_TITLES[key], href: `${noteRoot}${NOTE_PATHS[key]}` }
   ]);
+
+  const workshop = document.body.dataset.topic ? "../workshop.html" : "workshop.html";
+  entries.push(
+    { label: "开源工坊", meta: "项目目录 · 暖纸、凝玻与流光", href: workshop },
+    { label: "Math Space Lab", meta: "开源 · 数学曲面、矩阵与晶格", href: workshop + "#math" },
+    { label: "Open Materials Lab", meta: "开源工坊 · 粉末 XRD 衍射模拟", href: workshop + "#materials" },
+    { label: "Clawd Study Companion", meta: "开源 · 双语阅读与笔记", href: workshop + "#study" },
+    { label: "Personal Search", meta: "开源 · Windows 桌面搜索", href: workshop + "#search" }
+  );
 
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const compactNumber = value => new Intl.NumberFormat("zh-CN", { notation: "compact", maximumFractionDigits: 1 }).format(value || 0);
@@ -503,26 +518,27 @@ function setupSearch() {
     }
   };
 
-  input.placeholder = "搜索格物志与 GitHub…";
+  input.placeholder = "搜索概念或项目…";
+  input.setAttribute("aria-label", "搜索概念或项目");
   dialog.setAttribute("aria-label", "搜索格物志与 GitHub");
   dialog.setAttribute("inert", "");
   results.setAttribute("aria-live", "polite");
   inputWrap?.insertAdjacentHTML("afterend", `
     <div class="search-toolbar">
-      <div class="search-scopes" role="tablist" aria-label="搜索范围">
-        <button class="search-scope is-active" type="button" role="tab" aria-selected="true" data-search-scope="all">综合</button>
-        <button class="search-scope" type="button" role="tab" aria-selected="false" data-search-scope="local">格物志</button>
-        <button class="search-scope" type="button" role="tab" aria-selected="false" data-search-scope="github"><i class="ph ph-github-logo"></i> GitHub</button>
+      <div class="search-scopes" role="group" aria-label="搜索范围">
+        <button class="search-scope is-active" type="button" aria-pressed="true" data-search-scope="local">格物志</button>
+        <button class="search-scope" type="button" aria-pressed="false" data-search-scope="all">综合</button>
+        <button class="search-scope" type="button" aria-pressed="false" data-search-scope="github"><i class="ph ph-github-logo"></i> GitHub</button>
       </div>
-      <span class="search-hint"><kbd>⌘</kbd><kbd>K</kbd></span>
+      <span class="search-hint"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd><kbd>K</kbd></span>
     </div>`);
   card?.insertAdjacentHTML("beforeend", `
     <footer class="search-footer">
-      <span><i class="ph ph-shield-check"></i> GitHub 公共仓库 · 不暴露访问令牌</span>
+      <span><i class="ph ph-shield-check"></i> 综合和 GitHub 会将关键词发往 GitHub</span>
       <span>↑↓ 选择 · Enter 打开</span>
     </footer>`);
 
-  let scope = "all";
+  let scope = "local";
   let githubTimer = 0;
   let controller = null;
   let requestSerial = 0;
@@ -533,7 +549,7 @@ function setupSearch() {
   const localMatches = value => {
     const query = value.trim().toLowerCase();
     return entries
-      .filter(item => !query || `${item.label}${item.meta}`.toLowerCase().includes(query))
+      .filter(item => !query || `${item.label} ${item.meta} ${item.keywords || ""}`.toLowerCase().includes(query))
       .slice(0, query ? 6 : 3);
   };
 
@@ -676,40 +692,53 @@ function setupSearch() {
     }
   };
 
+  const setScope = value => {
+    scope = value;
+    dialog.querySelectorAll("[data-search-scope]").forEach(item => {
+      const selected = item.dataset.searchScope === scope;
+      item.classList.toggle("is-active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+  };
   const open = () => {
+    if (dialog.classList.contains("is-open")) return input.focus();
     previousFocus = document.activeElement;
+    setScope("local");
     dialog.classList.add("is-open");
     dialog.setAttribute("aria-hidden", "false");
     dialog.removeAttribute("inert");
     document.body.classList.add("menu-open");
     update();
-    setTimeout(() => input.focus(), 80);
+    input.focus();
   };
   const close = () => {
     clearTimeout(githubTimer);
     controller?.abort();
+    requestSerial++;
+    previousFocus?.focus?.();
     dialog.classList.remove("is-open");
     dialog.setAttribute("aria-hidden", "true");
     dialog.setAttribute("inert", "");
     document.body.classList.remove("menu-open");
-    previousFocus?.focus?.();
   };
 
   document.querySelectorAll("[data-open-search]").forEach(button => button.addEventListener("click", open));
   dialog.querySelector("[data-close-search]")?.addEventListener("click", close);
   dialog.addEventListener("click", event => { if (event.target === dialog) close(); });
+  results.addEventListener("click", event => {
+    if (event.target.closest(".search-result-local")) close();
+  });
+  dialog.addEventListener("keydown", event => {
+    if (event.key === "Tab") trapFocus(event, dialog);
+  });
   input.addEventListener("input", update);
   dialog.querySelectorAll("[data-search-scope]").forEach(button => button.addEventListener("click", () => {
-    scope = button.dataset.searchScope;
-    dialog.querySelectorAll("[data-search-scope]").forEach(item => {
-      const selected = item === button;
-      item.classList.toggle("is-active", selected);
-      item.setAttribute("aria-selected", String(selected));
-    });
+    setScope(button.dataset.searchScope);
     update();
     input.focus();
   }));
   input.addEventListener("keydown", event => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (!["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
     const links = [...results.querySelectorAll("a.search-result, a.github-fallback, a.search-all-github")];
     if (!links.length) return;
@@ -725,6 +754,7 @@ function setupSearch() {
     event.preventDefault();
   });
   addEventListener("keydown", event => {
+    if (event.isComposing) return;
     if (event.key === "Escape" && dialog.classList.contains("is-open")) close();
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
