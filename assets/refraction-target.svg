@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
+  <title>Refraction test target</title>
+  <defs>
+    <linearGradient id="spectrum" x1=".03" x2=".94" y1=".42" y2=".72">
+      <stop stop-color="#193353"/>
+      <stop offset=".19" stop-color="#245e9b"/>
+      <stop offset=".4" stop-color="#4c9bd2"/>
+      <stop offset=".55" stop-color="#91ced0"/>
+      <stop offset=".77" stop-color="#f2b660"/>
+      <stop offset="1" stop-color="#b75028"/>
+    </linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" stroke="#385583" stroke-width=".7" stroke-opacity=".18"/>
+    </pattern>
+    <pattern id="fine" width="5" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(21)">
+      <rect width="2" height="8" fill="#263650"/>
+    </pattern>
+    <pattern id="scale" width="40" height="24" patternUnits="userSpaceOnUse">
+      <path d="M1 0V24 M11 6V18 M21 4V20 M31 6V18" stroke="#263650" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="300" fill="#f1efe8"/>
+  <rect width="640" height="300" fill="url(#grid)"/>
+  <g transform="translate(317 151) rotate(-21)">
+    <circle r="141" stroke="#324660" stroke-width="6" stroke-dasharray="1 4.537"/>
+    <circle r="134" stroke="#324660"/>
+    <circle r="108" stroke="url(#spectrum)" stroke-width="42"/>
+    <circle r="81" stroke="#324660" stroke-width="2"/>
+    <circle r="67" stroke="#324660" stroke-width="8" stroke-dasharray="1 6.017"/>
+    <path d="M0 -146V-86 M0 86V146 M-146 0H-86 M86 0H146" stroke="#fffdf7" stroke-width="3"/>
+  </g>
+  <g fill="#142a49" transform="translate(314 154)">
+    <path d="M-45 40V37Q-38 36-34 26L-7-48H4L35 28Q38 36 45 37V40H4V37Q15 36 13 31L5 11H-23L-29 29Q-31 36-19 37V40ZM-21 6H3L-10-27Z" fill-rule="evenodd"/>
+  </g>
+  <path d="M30 0H171V300H30ZM464 0H606V300H464Z" fill="url(#fine)"/>
+  <rect x="0" y="127" width="177" height="50" fill="#f1efe8"/>
+  <rect x="457" y="127" width="183" height="50" fill="#f1efe8"/>
+  <path d="M0 140H177V164H0ZM457 140H640V164H457Z" fill="url(#scale)"/>
+  <path d="M0 119H177M457 119H640M0 185H177M457 185H640" stroke="#bd5324" stroke-width="4"/>
+</svg>

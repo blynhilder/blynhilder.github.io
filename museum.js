@@ -92,7 +92,9 @@ function currentBase() {
 }
 
 function trapFocus(event, container) {
-  const focusable = [...container.querySelectorAll("a[href], button:not([disabled]), input:not([disabled])")].filter(element => !element.inert && getComputedStyle(element).display !== "none");
+  const focusable = [...container.querySelectorAll("a[href], button, input, select, textarea")]
+    .filter(element => !element.matches(":disabled") && !element.closest("[inert]") &&
+      element.tabIndex >= 0 && element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
   if (!focusable.length) return;
   const first = focusable[0];
   const last = focusable[focusable.length - 1];
@@ -145,7 +147,7 @@ function setupLiquidIsland() {
   ] : [
     ["#routes", "01", "五大展厅", "二十条路线", "ph-door-open", "routes"],
     ["#glass-atlas", "02", "材质图鉴", "玻璃的三层厚度", "ph-stack", "glass-atlas"],
-    ["#motion-lab", "03", "弹簧实验", "调节阻尼与响应", "ph-wave-sine", "motion-lab"],
+    ["#motion-lab", "03", "弹簧实验", "调节阻尼与周期", "ph-wave-sine", "motion-lab"],
     ["#deep-dives", "04", "专题长读", "五份知识档案", "ph-book-open-text", "deep-dives"],
     ["#notes", "05", "今日切片", "跨学科连接", "ph-intersect-three", "notes"]
   ];
@@ -158,18 +160,19 @@ function setupLiquidIsland() {
       <div class="liquid-sheet-grid">${actions}</div>
       <p class="liquid-sheet-hint"><i class="ph ph-hand-arrow-down"></i> 从岛屿向下拉开 · 向上轻甩收起</p>
     </section>
-    <button class="side-rail-trigger" id="${sideTriggerId}" type="button" aria-expanded="false" aria-controls="${sideSheetId}" aria-label="打开侧边章节轨道">
-      <span class="side-rail-copy"><small>Chapter rail</small><strong>侧拉导航</strong></span><i class="ph ph-caret-left"></i>
+    <button class="side-rail-trigger" id="${sideTriggerId}" type="button" aria-expanded="false" aria-controls="${sideSheetId}" aria-label="打开章节目录">
+      <span class="side-rail-copy"><small>Chapter rail</small><strong>侧拉导航</strong></span>
+      <i class="ph ph-caret-left" aria-hidden="true"></i><i class="ph ph-list" aria-hidden="true"></i>
     </button>
     <div class="side-sheet-backdrop" id="side-sheet-backdrop" aria-hidden="true"></div>
-    <aside class="side-sheet" id="${sideSheetId}" role="dialog" aria-modal="true" aria-labelledby="side-sheet-title" aria-hidden="true" inert>
-      <header class="side-sheet-head" data-side-drag-surface>
-        <div><span>Index · 横向轨道</span><h2 id="side-sheet-title">沿章节侧行。</h2></div>
-        <button class="side-sheet-close" type="button" aria-label="收起侧边章节轨道" data-side-close><i class="ph ph-x"></i></button>
-      </header>
+    <div class="side-sheet" id="${sideSheetId}" role="dialog" aria-modal="true" aria-labelledby="side-sheet-title" aria-hidden="true" inert>
+      <div class="side-sheet-head" data-side-drag-surface>
+        <div><span>Contents</span><h2 id="side-sheet-title">章节目录</h2></div>
+        <button class="side-sheet-close" type="button" aria-label="收起章节目录" data-side-close><i class="ph ph-x"></i></button>
+      </div>
       <nav class="side-nav" aria-label="章节快速导航">${sideLinks}</nav>
-      <footer class="side-sheet-foot"><span>Silver · Gold · Black · White</span><a href="${root}story.html" data-side-close>进入滚动长卷 <i class="ph ph-arrow-up-right"></i></a></footer>
-    </aside>`);
+      <div class="side-sheet-foot"><span>格物志</span><a href="${root}story.html" data-side-close>进入滚动长卷 <i class="ph ph-arrow-up-right"></i></a></div>
+    </div>`);
 
   const trigger = document.querySelector(`#${triggerId}`);
   const sheet = document.querySelector(`#${sheetId}`);
@@ -178,8 +181,7 @@ function setupLiquidIsland() {
   const sideSheet = document.querySelector(`#${sideSheetId}`);
   const sideBackdrop = document.querySelector("#side-sheet-backdrop");
   const clamp = value => Math.min(1, Math.max(0, value));
-  let sheetLastFocus = null;
-  let sideLastFocus = null;
+  // A drag and a keyboard activation should return to the same visible trigger.
   let setSideOpen;
 
   const setSheetOpen = (open, restoreFocus = true) => {
@@ -188,6 +190,7 @@ function setupLiquidIsland() {
     trigger.setAttribute("aria-expanded", String(open));
     trigger.setAttribute("aria-label", open ? "收起液态玻璃控制中心" : "打开液态玻璃控制中心");
     sideTrigger.inert = open;
+    if (!open && !sheet.inert && restoreFocus) trigger.focus({ preventScroll: true });
     sheet.setAttribute("aria-hidden", String(!open));
     backdrop.setAttribute("aria-hidden", String(!open));
     sheet.inert = !open;
@@ -203,10 +206,8 @@ function setupLiquidIsland() {
       document.documentElement.style.removeProperty("--sheet-scale");
     });
     if (open) {
-      sheetLastFocus = document.activeElement;
-      setTimeout(() => { if (!sheet.inert) sheet.querySelector(".liquid-action")?.focus(); }, 320);
-    } else if (restoreFocus && sheetLastFocus instanceof HTMLElement && !sheetLastFocus.matches("[data-sheet-close]")) {
-      sheetLastFocus.focus();
+      sheet.scrollTop = 0;
+      requestAnimationFrame(() => { if (!sheet.inert) sheet.querySelector(".liquid-action")?.focus({ preventScroll: true }); });
     }
   };
 
@@ -214,8 +215,9 @@ function setupLiquidIsland() {
     if (open) setSheetOpen(false, false);
     document.body.classList.toggle("side-open", open);
     sideTrigger.setAttribute("aria-expanded", String(open));
-    sideTrigger.setAttribute("aria-label", open ? "收起侧边章节轨道" : "打开侧边章节轨道");
+    sideTrigger.setAttribute("aria-label", open ? "收起章节目录" : "打开章节目录");
     sideTrigger.inert = open;
+    if (!open && !sideSheet.inert && restoreFocus) sideTrigger.focus({ preventScroll: true });
     sideSheet.setAttribute("aria-hidden", String(!open));
     sideBackdrop.setAttribute("aria-hidden", String(!open));
     sideSheet.inert = !open;
@@ -230,10 +232,8 @@ function setupLiquidIsland() {
       document.documentElement.style.removeProperty("--side-trigger-shift");
     });
     if (open) {
-      sideLastFocus = document.activeElement;
-      setTimeout(() => { if (!sideSheet.inert) sideSheet.querySelector(".side-sheet-close")?.focus(); }, 340);
-    } else if (restoreFocus && sideLastFocus instanceof HTMLElement && !sideLastFocus.matches("[data-side-close]")) {
-      sideLastFocus.focus();
+      sideSheet.scrollTop = 0;
+      requestAnimationFrame(() => { if (!sideSheet.inert) sideSheet.querySelector(".side-sheet-close")?.focus({ preventScroll: true }); });
     }
   };
 
@@ -386,7 +386,8 @@ function setupLiquidIsland() {
   sheet.querySelectorAll("[data-sheet-close]").forEach(action => action.addEventListener("click", () => setSheetOpen(false)));
   sideSheet.querySelectorAll("[data-side-close]").forEach(action => action.addEventListener("click", () => setSideOpen(false)));
   addEventListener("keydown", event => {
-    if (!event.isComposing && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    if (event.isComposing || event.keyCode === 229) return;
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       if (document.body.classList.contains("island-open")) setSheetOpen(false);
       if (document.body.classList.contains("side-open")) setSideOpen(false);
     }
@@ -449,7 +450,9 @@ function updateProgress() {
 function setupPointerLight() {
   const hero = document.querySelector(".hero, .topic-hero");
   if (!hero || matchMedia("(pointer: coarse)").matches) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   hero.addEventListener("pointermove", event => {
+    if (reduced.matches) return;
     const rect = hero.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width - .5) * 2;
     const y = ((event.clientY - rect.top) / rect.height - .5) * 2;
@@ -463,15 +466,27 @@ function setupPointerLight() {
 }
 
 function setupReveals() {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
+  const art = document.querySelectorAll(".motion-lab, .dossier");
+  if (!("IntersectionObserver" in window)) {
+    art.forEach(el => el.classList.add("is-near"));
+    return;
+  }
+  function reveal(className, options) {
+    return new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add(className);
         observer.unobserve(entry.target);
       }
-    });
-  }, { threshold: .14 });
-  document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+    }, options);
+  }
+  // Artwork is decorative. Only request the large covers as they approach
+  // the viewport, while text, links and layout remain available immediately.
+  const near = reveal("is-near", { rootMargin: "740px 0px" });
+  art.forEach(el => near.observe(el));
+  document.documentElement.classList.add("has-reveals");
+  const visible = reveal("is-visible", { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach(el => visible.observe(el));
 }
 
 function setupSearch() {
@@ -483,9 +498,13 @@ function setupSearch() {
   const inputWrap = dialog.querySelector(".search-input-wrap");
   const noteRoot = document.body.dataset.topic ? "../notes/" : "notes/";
   const entries = Object.entries(TOPICS).flatMap(([key, topic]) => [
-    { label: topic.name, meta: topic.en, href: `${currentBase()}${TOPIC_PATHS[key]}` },
-    ...Object.entries(topic.branches).map(([branchKey, branch]) => ({ label: `${topic.name} · ${branch.label}`, meta: branch.title, keywords: [branch.deck, ...branch.facts.flatMap(fact => fact.slice(1))].join(" "), href: `${currentBase()}${TOPIC_PATHS[key]}#${branchKey}` })),
-    { label: `${topic.name} · 专题长读`, meta: NOTE_TITLES[key], href: `${noteRoot}${NOTE_PATHS[key]}` }
+    { label: topic.name, meta: topic.en, gallery: true, href: `${currentBase()}${TOPIC_PATHS[key]}` },
+    ...Object.entries(topic.branches).map(([branchKey, branch]) => ({
+      label: `${topic.name} · ${branch.label}`, meta: branch.title, category: branch.label,
+      details: [branch.deck, ...branch.facts.flatMap(fact => fact.slice(1)), branch.quote],
+      href: `${currentBase()}${TOPIC_PATHS[key]}#${branchKey}`
+    })),
+    { label: `${topic.name} · 专题长读`, category: "专题长读", meta: NOTE_TITLES[key], href: `${noteRoot}${NOTE_PATHS[key]}` }
   ]);
 
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -523,10 +542,10 @@ function setupSearch() {
       <span class="search-hint"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd><kbd>K</kbd></span>
     </div>`);
   card?.insertAdjacentHTML("beforeend", `
-    <footer class="search-footer">
+    <div class="search-footer">
       <span><i class="ph ph-shield-check"></i> 综合和 GitHub 会将关键词发往 GitHub</span>
       <span>↑↓ 选择 · Enter 打开</span>
-    </footer>`);
+    </div>`);
 
   let scope = "local";
   let githubTimer = 0;
@@ -536,11 +555,32 @@ function setupSearch() {
   let previousFocus = null;
   let githubState = { query: "", status: "idle", items: [], total: 0 };
 
+  // Prefer a named destination to a passing reference in a different gallery.
+  const normalize = text => String(text ?? "").normalize("NFKC").toLowerCase().replace(/[\s·]+/g, "");
   const localMatches = value => {
-    const query = value.trim().toLowerCase();
-    return entries
-      .filter(item => !query || `${item.label} ${item.meta} ${item.keywords || ""}`.toLowerCase().includes(query))
-      .slice(0, query ? 6 : 3);
+    const words = [...new Set(value.trim().split(/\s+/).map(normalize).filter(Boolean))];
+    if (!words.length) return entries.filter(item => item.gallery);
+    return entries.flatMap(item => {
+      const label = normalize(item.label);
+      const category = normalize(item.category);
+      const meta = normalize(item.meta);
+      let score = label === words.join("") ? 200 : 0;
+      let snippet = "";
+      for (const word of words) {
+        if (label === word) score += 100;
+        else if (category === word) score += 75;
+        else if (label.startsWith(word)) score += 60;
+        else if (label.includes(word)) score += 45;
+        else if (meta.includes(word)) score += 30;
+        else {
+          const detail = item.details?.find(text => normalize(text).includes(word));
+          if (!detail) return [];
+          score += 5;
+          snippet ||= detail;
+        }
+      }
+      return [{ ...item, score, meta: snippet || item.meta }];
+    }).sort((a, b) => b.score - a.score);
   };
 
   const localMarkup = value => {
@@ -548,11 +588,11 @@ function setupSearch() {
     if (!matches.length) return `
       <section class="search-section">
         <div class="search-section-head"><span>格物志</span><small>0 个匹配</small></div>
-        <div class="search-empty search-empty-compact">本站暂时没有这个概念，看看 GitHub 上有没有新的线索。</div>
+        <div class="search-empty search-empty-compact">没找到这个词。试试“晶格”“映射”或“节点与边”。</div>
       </section>`;
     return `
       <section class="search-section">
-        <div class="search-section-head"><span>格物志</span><small>${value.trim() ? `${matches.length} 个匹配` : "推荐入口"}</small></div>
+        <div class="search-section-head"><span>格物志</span><small>${value.trim() ? `${matches.length} 个匹配` : "五大展厅"}</small></div>
         <div class="search-result-list">${matches.map(item => `
           <a class="search-result search-result-local" href="${item.href}">
             <span class="search-result-icon"><i class="ph ph-book-open-text"></i></span>
@@ -568,7 +608,7 @@ function setupSearch() {
     if (!query) return `
       <section class="search-section search-section-github">
         <div class="search-section-head"><span><i class="ph ph-github-logo"></i> GitHub</span><small>公共知识仓库</small></div>
-        <div class="github-search-prompt"><span class="github-search-orbit"><i class="ph ph-git-branch"></i></span><div><strong>把 GitHub 也变成一座展厅</strong><p>输入两个以上字符，仓库结果会在这里丝滑展开。</p></div></div>
+        <div class="github-search-prompt"><span class="github-search-orbit"><i class="ph ph-git-branch"></i></span><div><strong>搜索 GitHub 公共仓库</strong><p>输入至少两个字符后，关键词会发送到 GitHub。</p></div></div>
       </section>`;
     if (query.length < 2) return `
       <section class="search-section search-section-github">
@@ -580,10 +620,10 @@ function setupSearch() {
         <div class="search-section-head"><span><i class="ph ph-github-logo"></i> GitHub</span><small><i class="ph ph-spinner-gap search-spinner"></i> 正在同步</small></div>
         <div class="search-skeletons" aria-label="正在搜索 GitHub"><i></i><i></i><i></i></div>
       </section>`;
-    if (githubState.status === "error") return `
+    if (githubState.status === "offline" || githubState.status === "error") return `
       <section class="search-section search-section-github">
-        <div class="search-section-head"><span><i class="ph ph-github-logo"></i> GitHub</span><small>连接受限</small></div>
-        <a class="github-fallback" href="${allURL}" target="_blank" rel="noreferrer"><span><strong>继续在 GitHub 搜索“${escapeHTML(query)}”</strong><small>公开接口可能暂时达到频率限制</small></span><i class="ph ph-arrow-up-right"></i></a>
+        <div class="search-section-head"><span><i class="ph ph-github-logo"></i> GitHub</span><small>${githubState.status === "offline" ? "当前离线" : "暂时无法连接"}</small></div>
+        <a class="github-fallback" href="${allURL}" target="_blank" rel="noreferrer"><span><strong>在 GitHub 搜索“${escapeHTML(query)}”</strong><small>${githubState.status === "offline" ? "联网后可打开此链接。格物志的站内索引仍可用。" : "可以稍后重试，或直接打开 GitHub 的搜索页。"}</small></span><i class="ph ph-arrow-up-right"></i></a>
       </section>`;
     if (!githubState.items.length) return `
       <section class="search-section search-section-github">
@@ -615,7 +655,7 @@ function setupSearch() {
     }
     activeIndex = Math.min(activeIndex, links.length - 1);
     links.forEach((link, index) => link.classList.toggle("is-keyboard-active", index === activeIndex));
-    if (activeIndex >= 0) links[activeIndex].scrollIntoView({ block: "nearest" });
+    if (activeIndex >= 0) links[activeIndex].scrollIntoView({ block: "nearest", behavior: "instant" });
   };
 
   const render = () => {
@@ -635,11 +675,13 @@ function setupSearch() {
       return;
     }
     controller?.abort();
-    controller = new AbortController();
+    const request = new AbortController();
+    controller = request;
+    const timeout = setTimeout(() => request.abort(), 7500);
     try {
       const response = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&per_page=6`, {
         headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-        signal: controller.signal
+        signal: request.signal
       });
       if (!response.ok) throw new Error(`GitHub search returned ${response.status}`);
       const payload = await response.json();
@@ -658,24 +700,34 @@ function setupSearch() {
       };
       writeCache(query, data);
       githubState = { query, status: "success", ...data };
-    } catch (error) {
-      if (error.name === "AbortError") return;
+    } catch {
       if (serial !== requestSerial) return;
-      githubState = { query, status: "error", items: [], total: 0 };
+      githubState = { query, status: navigator.onLine === false ? "offline" : "error", items: [], total: 0 };
+    } finally {
+      clearTimeout(timeout);
+      if (controller === request) controller = null;
     }
     render();
   };
 
-  const update = () => {
-    const query = input.value.trim();
-    activeIndex = -1;
+  let composing = false;
+  const cancelSearch = () => {
     clearTimeout(githubTimer);
     controller?.abort();
+    requestSerial++;
+  };
+  const update = () => {
+    cancelSearch();
+    if (composing || !dialog.classList.contains("is-open")) return;
+    const query = input.value.trim();
+    activeIndex = -1;
+    results.scrollTop = 0;
     if (scope !== "local" && query.length >= 2) {
       const cached = readCache(query);
-      githubState = cached ? { query, status: "success", ...cached } : { query, status: "loading", items: [], total: 0 };
+      const status = navigator.onLine === false ? "offline" : "loading";
+      githubState = cached ? { query, status: "success", ...cached } : { query, status, items: [], total: 0 };
       render();
-      if (!cached) githubTimer = setTimeout(() => fetchGithub(query), 380);
+      if (!cached && status === "loading") githubTimer = setTimeout(() => fetchGithub(query), 380);
     } else {
       githubState = { query, status: "idle", items: [], total: 0 };
       render();
@@ -690,6 +742,16 @@ function setupSearch() {
       item.setAttribute("aria-pressed", String(selected));
     });
   };
+  // A phone's keyboard can shrink just the visual viewport.
+  const fitSearch = () => {
+    const viewport = window.visualViewport;
+    if (!dialog.classList.contains("is-open") || !viewport || viewport.scale !== 1) return;
+    dialog.style.setProperty("--search-height", viewport.height + "px");
+    dialog.style.setProperty("--search-top", viewport.offsetTop + "px");
+    dialog.classList.toggle("is-small", viewport.height < 480);
+  };
+  window.visualViewport?.addEventListener("resize", fitSearch);
+  window.visualViewport?.addEventListener("scroll", fitSearch);
   const open = () => {
     if (dialog.classList.contains("is-open")) return input.focus();
     previousFocus = document.activeElement;
@@ -698,14 +760,18 @@ function setupSearch() {
     dialog.setAttribute("aria-hidden", "false");
     dialog.removeAttribute("inert");
     document.body.classList.add("menu-open");
+    fitSearch();
     update();
-    input.focus();
+    input.focus({ preventScroll: true });
   };
   const close = () => {
-    clearTimeout(githubTimer);
-    controller?.abort();
-    requestSerial++;
-    previousFocus?.focus?.();
+    composing = false;
+    cancelSearch();
+    if (previousFocus instanceof HTMLElement && previousFocus !== document.body && !previousFocus.closest("[inert]")) {
+      previousFocus.focus({ preventScroll: true });
+    } else {
+      document.querySelector(".island-trigger")?.focus({ preventScroll: true });
+    }
     dialog.classList.remove("is-open");
     dialog.setAttribute("aria-hidden", "true");
     dialog.setAttribute("inert", "");
@@ -721,14 +787,16 @@ function setupSearch() {
   dialog.addEventListener("keydown", event => {
     if (event.key === "Tab") trapFocus(event, dialog);
   });
-  input.addEventListener("input", update);
+  input.addEventListener("compositionstart", () => { composing = true; cancelSearch(); });
+  input.addEventListener("compositionend", () => { composing = false; update(); });
+  input.addEventListener("input", event => { if (!event.isComposing) update(); });
   dialog.querySelectorAll("[data-search-scope]").forEach(button => button.addEventListener("click", () => {
     setScope(button.dataset.searchScope);
     update();
     input.focus();
   }));
   input.addEventListener("keydown", event => {
-    if (event.isComposing || event.keyCode === 229) return;
+    if (composing || event.isComposing || event.keyCode === 229) return;
     if (!["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
     const links = [...results.querySelectorAll("a.search-result, a.github-fallback, a.search-all-github")];
     if (!links.length) return;
@@ -744,7 +812,7 @@ function setupSearch() {
     event.preventDefault();
   });
   addEventListener("keydown", event => {
-    if (event.isComposing) return;
+    if (composing || event.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape" && dialog.classList.contains("is-open")) close();
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
@@ -757,19 +825,55 @@ function setupPortals() {
   const portals = [...document.querySelectorAll(".portal")];
   const popover = document.querySelector("#branch-popover");
   if (!portals.length || !popover) return;
-  let active = "physics";
+  const picker = document.createElement("select");
+  picker.className = "branch-picker";
+  picker.setAttribute("aria-label", "选择分支所属展厅");
+  for (const portal of portals) {
+    const key = portal.dataset.topicTarget;
+    picker.add(new Option(TOPICS[key].name + "展厅", key));
+    portal.setAttribute("aria-controls", popover.id);
+  }
+  const links = document.createElement("nav");
+  links.className = "branch-links";
+  popover.replaceChildren(picker, links);
+  let active;
   const render = key => {
+    if (key === active) return;
     active = key;
+    picker.value = key;
     portals.forEach(portal => portal.classList.toggle("is-active", portal.dataset.topicTarget === key));
     const topic = TOPICS[key];
-    popover.innerHTML = `<div class="branch-popover-head"><strong>${topic.name}的四条路径</strong><span>直接进入分支</span></div><div class="branch-links">${Object.entries(topic.branches).map(([branchKey, branch]) => `<a href="topics/${TOPIC_PATHS[key]}#${branchKey}"><i class="ph ${BRANCH_ICONS[branchKey]}"></i><span>${branch.label}</span><i class="ph ph-arrow-up-right"></i></a>`).join("")}</div>`;
-    popover.classList.add("is-visible");
+    links.setAttribute("aria-label", topic.name + "分支");
+    links.innerHTML = Object.entries(topic.branches).map(([branchKey, branch]) =>
+      `<a href="topics/${TOPIC_PATHS[key]}#${branchKey}" aria-label="${topic.name} · ${branch.label}"><i aria-hidden="true" class="ph ${BRANCH_ICONS[branchKey]}"></i><span>${branch.label}</span></a>`
+    ).join("");
   };
-  portals.forEach(portal => {
-    portal.addEventListener("pointerenter", () => render(portal.dataset.topicTarget));
-    portal.addEventListener("focus", () => render(portal.dataset.topicTarget));
+  picker.addEventListener("change", () => render(picker.value));
+  links.addEventListener("keydown", event => {
+    if (!["ArrowUp", "Escape"].includes(event.key)) return;
+    event.preventDefault();
+    portals.find(portal => portal.dataset.topicTarget === active)?.focus();
   });
-  render(active);
+  portals.forEach((portal, i) => {
+    portal.addEventListener("pointerenter", event => {
+      if (event.pointerType === "touch" || popover.contains(document.activeElement)) return;
+      render(portal.dataset.topicTarget);
+    });
+    portal.addEventListener("focus", () => render(portal.dataset.topicTarget));
+    portal.addEventListener("keydown", event => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowDown", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === "ArrowDown") {
+        render(portal.dataset.topicTarget);
+        links.querySelector("a")?.focus();
+        return;
+      }
+      const next = event.key === "Home" ? 0 : event.key === "End" ? portals.length - 1 :
+        (i + (event.key === "ArrowRight" ? 1 : -1) + portals.length) % portals.length;
+      portals[next].focus();
+    });
+  });
+  render("physics");
 }
 
 function renderTopic() {
@@ -789,8 +893,8 @@ function renderTopic() {
   if (!tabWrap || !panel) return;
   tabWrap.innerHTML = Object.entries(topic.branches).map(([branchKey, branch]) => `<button class="chapter-tab" id="chapter-tab-${branchKey}" type="button" role="tab" aria-controls="chapter-panel" aria-selected="false" tabindex="-1" data-branch="${branchKey}"><i class="ph ${BRANCH_ICONS[branchKey]}"></i><span>${branch.label}</span><i class="ph ph-arrow-right"></i></button>`).join("");
 
-  const show = keyName => {
-    const branch = topic.branches[keyName] || topic.branches.concepts;
+  const show = (keyName, writeHash = false) => {
+    const branch = topic.branches[keyName];
     tabWrap.querySelectorAll(".chapter-tab").forEach(tab => {
       const selected = tab.dataset.branch === keyName;
       tab.classList.toggle("is-active", selected);
@@ -803,26 +907,49 @@ function renderTopic() {
       panel.animate([{ opacity: .25, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 460, easing: "cubic-bezier(.22,1,.36,1)" });
     }
     const nextHash = `#${keyName}`;
-    if (location.hash !== nextHash) history.replaceState(null, "", nextHash);
+    if (writeHash && location.hash !== nextHash) history.replaceState(null, "", nextHash);
   };
   tabWrap.addEventListener("click", event => {
     const button = event.target.closest(".chapter-tab");
     if (!button) return;
-    show(button.dataset.branch);
+    show(button.dataset.branch, true);
   });
   tabWrap.addEventListener("keydown", event => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const arrows = narrow.matches ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+    if (![...arrows, "Home", "End"].includes(event.key)) return;
     const tabs = [...tabWrap.querySelectorAll(".chapter-tab")];
     const current = tabs.indexOf(document.activeElement);
     if (current < 0) return;
     event.preventDefault();
-    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (current + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    const advance = event.key === "ArrowRight" || event.key === "ArrowDown";
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
+      (current + (advance ? 1 : -1) + tabs.length) % tabs.length;
     tabs[next].focus();
-    show(tabs[next].dataset.branch);
+    show(tabs[next].dataset.branch, true);
   });
-  const initial = location.hash.slice(1);
-  show(topic.branches[initial] ? initial : "concepts");
-  addEventListener("hashchange", () => { const branch = location.hash.slice(1); if (topic.branches[branch]) show(branch); });
+
+  const narrow = matchMedia("(max-width: 820px)");
+  const orientTabs = () => tabWrap.setAttribute("aria-orientation", narrow.matches ? "horizontal" : "vertical");
+  orientTabs();
+  narrow.addEventListener("change", orientTabs);
+  panel.tabIndex = 0;
+  function followBranch() {
+    const name = location.hash.slice(1);
+    if (!Object.hasOwn(topic.branches, name)) return false;
+    show(name);
+    document.querySelector("#chapters").scrollIntoView({ block: "start", behavior: "instant" });
+    tabWrap.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+    return true;
+  }
+  if (!followBranch()) show("concepts");
+  addEventListener("hashchange", followBranch);
+  // Reopening a result already in the address bar generates no hashchange.
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a.search-result-local");
+    if (link && link.href === location.href && !event.ctrlKey && !event.metaKey && !event.shiftKey && followBranch()) {
+      event.preventDefault();
+    }
+  });
 
   const switcher = document.querySelector("#topic-switcher-list");
   if (switcher) switcher.innerHTML = Object.entries(TOPICS).map(([topicKey, item]) => `<a href="${TOPIC_PATHS[topicKey]}" ${topicKey === key ? 'aria-current="page"' : ""}><small>${item.number} · ${item.en}</small><strong>${item.name}</strong></a>`).join("");
@@ -849,63 +976,156 @@ function setupSpringLab() {
   const status = document.querySelector("#spring-status");
   const overshootOut = document.querySelector("#spring-overshoot");
   const settleOut = document.querySelector("#spring-settle");
+  const graph = document.querySelector("#spring-curve");
+  const settleMark = document.querySelector("#spring-in-band");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0;
+  let model;
+  let position = 0;
+  let distance = 0;
 
-  const updateOutputs = () => {
-    dampingOut.value = Number(damping.value).toFixed(2);
-    responseOut.value = `${Number(response.value).toFixed(2)}s`;
+  function place(value) {
+    position = value;
+    puck.style.transform = `translateX(${(value * distance).toFixed(2)}px)`;
+  }
+  const fit = () => {
+    // The largest permitted overshoot is 44.44%. Reserve room for it.
+    distance = .68 * Math.max(0, track.clientWidth - puck.offsetWidth - 36);
+    track.style.setProperty("--target-x", `${18 + puck.offsetWidth / 2 + distance}px`);
+    place(position);
   };
-  damping.addEventListener("input", updateOutputs);
-  response.addEventListener("input", updateOutputs);
-  updateOutputs();
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(track);
+  else window.addEventListener("resize", fit);
+  fit();
 
+  function update() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    const zeta = Number(damping.value);
+    const period = Number(response.value);
+    model = springResponse(zeta, period);
+    const name = zeta < 1 ? "欠阻尼" : zeta === 1 ? "临界阻尼" : "过阻尼";
+    dampingOut.value = zeta.toFixed(2);
+    damping.setAttribute("aria-valuetext", dampingOut.value + "，" + name);
+    responseOut.value = period.toFixed(2) + " s";
+    response.setAttribute("aria-valuetext", period.toFixed(2) + " 秒");
+    overshootOut.textContent = (model.overshoot * 100).toFixed(2) + "%";
+    settleOut.textContent = model.settled.toFixed(3) + " s";
+    status.textContent = name;
+    place(0);
+
+    // Both axes are fixed so changing a parameter preserves the comparison.
+    graph.setAttribute("d", Array.from({ length: 481 }, (_, i) =>
+      `${i ? "L" : "M"}${i} ${(104 - 68 * model.at(i / 200)).toFixed(2)}`
+    ).join(" "));
+    const x = (model.settled * 200).toFixed(2);
+    settleMark.setAttribute("x1", x);
+    settleMark.setAttribute("x2", x);
+  }
+
+  const finish = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    place(1);
+  };
+  reduced.addEventListener("change", () => { if (frame && reduced.matches) finish(); });
+  damping.addEventListener("input", update);
+  response.addEventListener("input", update);
   release.addEventListener("click", () => {
     cancelAnimationFrame(frame);
-    const zeta = Number(damping.value);
-    const duration = Number(response.value);
-    const target = Math.max(0, track.clientWidth - puck.offsetWidth - 36);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      puck.style.transform = `translateX(${target}px)`;
-      status.textContent = "已到达";
-      overshootOut.textContent = "0px";
-      settleOut.textContent = "即时";
-      return;
-    }
-    let x = 0;
-    let velocity = 0;
-    let last = performance.now();
-    let started = last;
-    let maxX = 0;
-    let stableSince = 0;
-    const omega = 4.6 / duration;
-    status.textContent = "运动中";
-    overshootOut.textContent = "计算中";
-    settleOut.textContent = "计算中";
-    puck.style.transform = "translateX(0)";
-
+    if (reduced.matches) return finish();
+    let start;
+    place(0);
     const step = now => {
-      const dt = Math.min(.032, (now - last) / 1000);
-      last = now;
-      const acceleration = -omega * omega * (x - target) - 2 * zeta * omega * velocity;
-      velocity += acceleration * dt;
-      x += velocity * dt;
-      maxX = Math.max(maxX, x);
-      puck.style.transform = `translateX(${x.toFixed(2)}px)`;
-      const settled = Math.abs(x - target) < .7 && Math.abs(velocity) < 4;
-      stableSince = settled ? (stableSince || now) : 0;
-      if ((stableSince && now - stableSince > 220) || now - started > 5200) {
-        puck.style.transform = `translateX(${target}px)`;
-        status.textContent = "已稳定";
-        overshootOut.textContent = `${Math.max(0, maxX - target).toFixed(1)}px`;
-        settleOut.textContent = `${((now - started) / 1000).toFixed(2)}s`;
-        return;
-      }
+      start ??= now;
+      const t = (now - start) / 1000;
+      if (reduced.matches || t >= model.stop) return finish();
+      place(model.at(t));
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
   });
+  update();
 }
 
+function setupSpecimens() {
+  const stage = document.querySelector(".glass-stage");
+  if (!stage) return;
+  const slide = document.querySelector("#glass-slide");
+  const compare = document.querySelector("#glass-compare");
+  const status = document.querySelector("#glass-state");
+  const clear = stage.querySelector(".glass-thin");
+  const windows = stage.querySelectorAll(".glass-window");
+  const lenses = stage.querySelectorAll(".glass-lens");
+  const describe = () => {
+    if (stage.classList.contains("show-original")) {
+      status.textContent = "三张测试图完全相同。再次点按可放回镜片。";
+      return;
+    }
+    const state = clear.dataset.prismState;
+    status.textContent = state === "lens" ? "折射已开启。直接拖动任意一张图，比较镜片边缘和中央的线条。" :
+      state === "solid" ? "已按显示偏好关闭透明效果，当前展示原图。" :
+      state === "idle" || state === "resizing" ? status.textContent :
+      "当前浏览器展示三档模糊和透明度。可在桌面版 Edge 或 Chrome 查看边缘折射。";
+  };
+  const move = value => {
+    slide.value = String(Math.round(value));
+    stage.style.setProperty("--shift", slide.valueAsNumber * .2 + "%");
+    slide.setAttribute("aria-valuetext", slide.valueAsNumber === 0 ? "居中" :
+      (slide.valueAsNumber > 0 ? "右移 " : "左移 ") + Math.abs(slide.valueAsNumber) + "%");
+  };
+  slide.addEventListener("input", () => move(slide.valueAsNumber));
+  compare.addEventListener("click", () => {
+    const original = stage.classList.toggle("show-original");
+    compare.setAttribute("aria-pressed", String(original));
+    compare.textContent = original ? "放回镜片" : "查看原图";
+    describe();
+  });
+  windows.forEach(surface => {
+    let drag;
+    surface.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      drag = { id: event.pointerId, x: event.clientX, value: slide.valueAsNumber, width: surface.clientWidth };
+      surface.setPointerCapture(event.pointerId);
+    });
+    surface.addEventListener("pointermove", event => {
+      if (event.pointerId !== drag?.id) return;
+      move(drag.value + (event.clientX - drag.x) * 100 / (.344 * drag.width));
+    });
+    surface.addEventListener("lostpointercapture", event => { if (drag?.id === event.pointerId) drag = null; });
+  });
+  move(0);
+  new MutationObserver(describe).observe(clear, { attributes: true, attributeFilter: ["data-prism-state"] });
+  if (window.PrismGlass) lenses.forEach(lens => {
+    const mirror = !PrismGlass.backdrop && CSS.supports("filter", "url(#test)") && CSS.supports("width", "1cqw");
+    if (mirror) {
+      // Duplicate only the local test print, never surrounding page content.
+      lens.parentElement.classList.add("has-print");
+      lens.classList.add("with-print");
+      const sample = document.createElement("div");
+      sample.className = "glass-print";
+      lens.append(sample);
+    }
+    PrismGlass.attach(lens, {
+      mode: mirror ? "force" : "auto", band: 23, maxBandRatio: .15, strength: 1.12, fringe: .038, allowNested: true
+    });
+  });
+  describe();
+}
+
+function setupGlass() {
+  setupSpecimens();
+  if (!window.PrismGlass) return;
+  document.querySelectorAll(".portal").forEach(arch => {
+    PrismGlass.attach(arch, { band: 14, strength: .83, fringe: .028 });
+  });
+  const puck = document.querySelector("#spring-puck");
+  // Its tick marks live inside the same panel. Only this local backdrop
+  // should be sampled when there is a parent blur.
+  if (puck) PrismGlass.attach(puck, { band: 14, strength: 1.02, fringe: .025, allowNested: true });
+}
+
+setupGlass();
 addEventListener("scroll", updateProgress, { passive: true });
 updateProgress();
 setupLiquidIsland();
