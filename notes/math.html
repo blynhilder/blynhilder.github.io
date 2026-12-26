@@ -7,7 +7,7 @@
   <meta name="description" content="二阶偏导矩阵如何判定极值点的形状,以及同一个矩阵如何在晶格动力学里变成声子。">
   <title>从 Hessian 到声子谱 — 格物志</title>
   <link rel="stylesheet" href="../assets/phosphor/style.css">
-  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/notes.css?v=20261227-reading">
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"></div>
@@ -29,28 +29,32 @@
     <article class="note">
       <p class="note-eyebrow">02 · 数学 Mathematics</p>
       <h1>一个矩阵的双重生活。</h1>
-      <p class="note-lede">高等数学讲到多元函数极值时,会给你一个由二阶偏导数排成的矩阵——Hessian。多数人考完就把它还给老师了。但这个矩阵在固体物理里过着第二重生活：它是晶格的力常数矩阵,对角化之后,里面装着晶体全部的振动方式。</p>
+      <p class="note-lede">高等数学讲到多元函数极值时，会给你一个由二阶偏导数排成的矩阵，叫作 Hessian。多数人考完就把它还给老师了。但这个矩阵在固体物理里过着第二重生活。把晶体的势能对原子位移求两次导数，就能得到力常数矩阵，进而算出晶体怎样振动。</p>
       <h2>形状探测器</h2>
-      <p>一阶导数只回答"往哪边走会变高"，Hessian 回答的是"脚下这块地长什么样"。把函数在驻点附近做二阶泰勒展开，常数项和一次项都不见了，剩下的形状完全由 <code>½ xᵀHx</code> 决定：特征值全正,是山谷（极小）;全负,是山顶（极大）;有正有负,是鞍点——沿一个特征方向下坡,沿另一个上坡。二元函数课本里的判别式 <code>AC − B²</code>,不过是 2×2 Hessian 的行列式换了个写法。</p>
+      <p>一阶导数告诉你往哪边走会变高，Hessian 则描出脚下这块地的弯曲方向。在驻点附近做二阶泰勒展开。用附近的函数值减去驻点处的值，常数项就抵消了。驻点处梯度为零，一次项也消失了。剩下的二次项是 <code>½ ΔxᵀHΔx</code>。特征值全正，脚下是山谷。全负，是山顶。有正有负，就是沿一个方向上坡、沿另一个方向下坡的鞍点。</p>
       <div class="aside-card">
         <h3><i class="ph ph-graph" aria-hidden="true"></i>2×2 的老朋友</h3>
         <span class="formula">H = [[f_xx, f_xy], [f_xy, f_yy]],&nbsp;&nbsp;det H = f_xx·f_yy − f_xy²</span>
-        <p>det H &gt; 0 且 f_xx &gt; 0 → 极小；det H &gt; 0 且 f_xx &lt; 0 → 极大；det H &lt; 0 → 鞍点。这就是教材上那条"AC−B² 判别法"的真身。</p>
+        <p>在二元函数的驻点上，如果 det H &gt; 0，就看 f_xx 的符号，正号对应极小，负号对应极大。det H &lt; 0 时是鞍点。det H = 0 时，这个判别法给不出结论，还得看高阶项或直接分析函数。</p>
       </div>
       <h2>换到晶格里</h2>
-      <p>现在把函数换成晶体的势能面 U,自变量换成全体原子的位移。平衡位置正是驻点——一阶导数为零,于是原子间的相互作用在小振幅下完全由二阶导数刻画：<code>Φ_ij = ∂²U/∂u_i∂u_j</code>。这个矩阵有个新名字,力常数矩阵,但它就是 Hessian,一个原子有 3N 个自由度的巨型 Hessian。牛顿方程在它面前变成一个耦合振子系统——而解耦合振子系统,数学上就是一句话：对角化。</p>
-      <p>利用晶格的平移对称性做傅里叶变换,3N×3N 的大矩阵按波矢 k 分块成一族 3×3 的<strong>动力学矩阵</strong> D(k)。对每个 k 求特征值,开平方,得到频率 ω(k)——把 ω 随 k 的变化画出来,就是声子色散曲线。声学支、光学支、声速、比热、热导,全都从这条曲线里长出来。</p>
+      <p>现在把函数换成晶体的势能 U，自变量换成原子位移 u。三维空间里，每个原子沿三个方向运动，N 个原子就有 3N 个位移分量。平衡位置处合力为零。采用谐近似，只保留势能变化的二次项，就得到力常数矩阵 <code>Φᵢⱼ = ∂²U/∂uᵢ∂uⱼ</code>。它正是势能的 Hessian。</p>
+      <p>利用晶格的平移对称性，经过质量加权和傅里叶变换，就可以对每个波矢 k 单独求解。原胞里有 n 个原子，对应的<strong>动力学矩阵</strong> D(k) 就是 3n × 3n。它的特征值是角频率的平方 ω²。把各支的 ω 随 k 的变化画出来，就得到了声子色散曲线。</p>
+      <p>拿两种原胞比一比。原胞里只有一个原子，矩阵是 3 × 3，只有三条声学支。如果原胞里有两个原子，矩阵变成 6 × 6，多出来的三条是光学支。在长波极限下，想象两个原子一起移动，或彼此相对振动，就能看出两类模式的区别。</p>
       <div class="aside-card">
-        <h3><i class="ph ph-flow-arrow" aria-hidden="true"></i>一条流水线</h3>
+        <h3><i class="ph ph-flow-arrow" aria-hidden="true"></i>从曲率到频率</h3>
         <span class="formula">U 的 Hessian → 质量加权 → 傅里叶变换 → D(k) → 对角化 → ω(k) 声子谱</span>
-        <p>特征值必须非负,否则 ω 是虚数——那意味着晶格沿某个模式滑向更低能量：结构不稳定。判定极小值的老规矩,在这里判定一种晶体能否存在。</p>
+        <p>如果某个模式的 ω² 为负，谐近似就给出虚频。这可能意味着沿这个模式稍稍移动原子，势能反而降低了。计算中看到微小虚频，尤其是在 Γ 点附近，要先检查收敛性和平移对称性，再判断结构是否失稳。</p>
       </div>
       <h2>为什么值得记住</h2>
       <p>这是我最喜欢的那类事实：一页微积分,两个学科在用。做 MD 模拟时算出的振动谱,考试卷上判定极值的判别式,是同一个数学对象在不同海拔的投影。把工具学到"认得出它换了衣服"的程度,才算真的学会了。</p>
 
       <div class="aside-card sources-card">
         <h3><i class="ph ph-books" aria-hidden="true"></i>原始资料 Sources</h3>
-        <div class="source-list"><a href="https://phonopy.github.io/phonopy/formulation.html" target="_blank" rel="noreferrer">Phonopy · Dynamical matrix formulation</a><a href="https://phonopy.github.io/phonopy/setting-tags.html" target="_blank" rel="noreferrer">Phonopy · Eigenvalues and phonon frequencies</a></div>
+        <div class="source-list"><a href="https://phonopy.github.io/phonopy/formulation.html" target="_blank" rel="noreferrer">Phonopy · Dynamical matrix formulation</a><a href="https://phonopy.github.io/phonopy/setting-tags.html" target="_blank" rel="noreferrer">Phonopy · Eigenvalues and phonon frequencies</a>
+          <a href="https://www.tcm.phy.cam.ac.uk/castep/documentation/WebHelp/content/modules/castep/thcastepphonon.htm" target="_blank" rel="noreferrer">CASTEP · 原胞与振动模式</a>
+          <a href="https://doi.org/10.1088/2516-1075/ac78b3" target="_blank" rel="noreferrer">Electronic Structure · 虚频的物理意义</a>
+        </div>
       </div>
 
       <nav class="rooms" aria-label="相邻的房间">
@@ -66,6 +70,6 @@
     <span>键盘 ← → 可在房间之间移动</span>
   </footer>
 
-  <script src="../assets/notes.js"></script>
+  <script src="../assets/notes.js?v=20261227-reading"></script>
 </body>
 </html>
