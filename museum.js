@@ -147,8 +147,7 @@ function setupLiquidIsland() {
     ["#glass-atlas", "02", "材质图鉴", "玻璃的三层厚度", "ph-stack", "glass-atlas"],
     ["#motion-lab", "03", "弹簧实验", "调节阻尼与响应", "ph-wave-sine", "motion-lab"],
     ["#deep-dives", "04", "专题长读", "五份知识档案", "ph-book-open-text", "deep-dives"],
-    ["#notes", "05", "今日切片", "跨学科连接", "ph-intersect-three", "notes"],
-    ["workshop.html", "06", "开源工坊", "四个项目与交互曲面", "ph-code", ""]
+    ["#notes", "05", "今日切片", "跨学科连接", "ph-intersect-three", "notes"]
   ];
   const sideLinks = sideItems.map(([href, index, title, detail, icon, section]) => `<a class="side-nav-link" href="${href}"${section ? ` data-section="${section}"` : ""} data-side-close><span class="side-nav-index">${index}</span><span class="side-nav-icon"><i class="ph ${icon}"></i></span><span class="side-nav-copy"><strong>${title}</strong><small>${detail}</small></span><i class="ph ph-arrow-right side-nav-arrow"></i></a>`).join("");
 
@@ -489,15 +488,6 @@ function setupSearch() {
     { label: `${topic.name} · 专题长读`, meta: NOTE_TITLES[key], href: `${noteRoot}${NOTE_PATHS[key]}` }
   ]);
 
-  const workshop = document.body.dataset.topic ? "../workshop.html" : "workshop.html";
-  entries.push(
-    { label: "开源工坊", meta: "项目目录 · 暖纸、凝玻与流光", href: workshop },
-    { label: "Math Space Lab", meta: "开源 · 数学曲面、矩阵与晶格", href: workshop + "#math" },
-    { label: "Open Materials Lab", meta: "开源工坊 · 粉末 XRD 衍射模拟", href: workshop + "#materials" },
-    { label: "Clawd Study Companion", meta: "开源 · 双语阅读与笔记", href: workshop + "#study" },
-    { label: "Personal Search", meta: "开源 · Windows 桌面搜索", href: workshop + "#search" }
-  );
-
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const compactNumber = value => new Intl.NumberFormat("zh-CN", { notation: "compact", maximumFractionDigits: 1 }).format(value || 0);
   const githubSearchURL = value => `https://github.com/search?q=${encodeURIComponent(value.trim())}&type=repositories`;
@@ -518,8 +508,8 @@ function setupSearch() {
     }
   };
 
-  input.placeholder = "搜索概念或项目…";
-  input.setAttribute("aria-label", "搜索概念或项目");
+  input.placeholder = "搜索主题或概念…";
+  input.setAttribute("aria-label", "搜索主题或概念");
   dialog.setAttribute("aria-label", "搜索格物志与 GitHub");
   dialog.setAttribute("inert", "");
   results.setAttribute("aria-live", "polite");

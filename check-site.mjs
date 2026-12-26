@@ -23,9 +23,6 @@ for (const file of [...pages, 'museum.js', 'assets/notes.js']) {
   }
 }
 assert(existsSync(join(root, 'assets/phosphor/Phosphor.woff2')));
-assert(read('index.html').includes('href="workshop.html"'));
-const workshop = read('workshop.html');
-const anchors = [...read('museum.js').matchAll(/href: workshop \+ "#([\w-]+)"/g)].map(m => m[1]);
-assert.equal(new Set(anchors).size, 4);
-for (const id of anchors) assert(workshop.includes('id="' + id + '"'), 'Missing project ' + id);
-console.log(pages.length + ' pages, ' + count + ' local references, icon names and project anchors OK');
+assert.equal(pages.filter(f => f.startsWith('topics')).length, 5);
+assert.equal(pages.filter(f => f.startsWith('notes')).length, 5);
+console.log(pages.length + ' pages, ' + count + ' local references and icon names OK');

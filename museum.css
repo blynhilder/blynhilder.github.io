@@ -1413,20 +1413,8 @@ body.side-pulling .side-sheet-backdrop, body.side-pulling .side-sheet { transiti
   .liquid-sheet-backdrop, .side-sheet-backdrop, .search-dialog { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(245,245,247,.96); }
 }
 
-.workshop-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 12px;
-  color: #383330;
-  font-size: .9rem;
-  font-weight: 600;
-}
-.workshop-link:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 5px; }
 .side-sheet { overflow-y: auto; overscroll-behavior: contain; }
 .side-sheet > * { flex-shrink: 0; }
 @media (max-width: 600px) {
   .hero-actions { padding-right: 44px; }
-  .workshop-link { margin-inline: auto; }
 }
